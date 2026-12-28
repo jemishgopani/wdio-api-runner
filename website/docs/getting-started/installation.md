@@ -16,9 +16,9 @@ Before installing wdio-api-runner, ensure your environment meets these requireme
 
 | Requirement | Version | Notes |
 |-------------|---------|-------|
-| **Node.js** | ≥ 18.0.0 | LTS versions recommended |
+| **Node.js** | ≥ 22.23.4, ≥ 24.22.1 or ≥ 26.12.1 | Same as WebdriverIO 10 |
 | **npm** | ≥ 8.0.0 | Comes with Node.js |
-| **WebdriverIO** | ≥ 9.0.0 | Peer dependency |
+| **WebdriverIO** | 10.x | Peer dependency. For WebdriverIO 9, use `wdio-api-runner@1` |
 
 ### Check Your Environment
 
@@ -26,7 +26,7 @@ Verify your Node.js and npm versions:
 
 ```bash
 node --version
-# Should output v18.x.x or higher
+# Should output v22.23.4, v24.22.1, v26.12.1 or a later release of these lines
 
 npm --version
 # Should output 8.x.x or higher
@@ -113,7 +113,7 @@ npm ls wdio-api-runner
 Expected output:
 ```
 my-project@1.0.0
-└── wdio-api-runner@1.0.0
+└── wdio-api-runner@2.0.0
 ```
 
 You can also verify by checking your `package.json`:
@@ -121,8 +121,8 @@ You can also verify by checking your `package.json`:
 ```json
 {
     "devDependencies": {
-        "wdio-api-runner": "^1.0.0",
-        "@wdio/cli": "^9.0.0"
+        "wdio-api-runner": "^2.0.0",
+        "@wdio/cli": "^10.0.0"
     }
 }
 ```

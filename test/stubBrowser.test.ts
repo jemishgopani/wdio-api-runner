@@ -94,12 +94,11 @@ describe('stubBrowser', () => {
             'action',
             'actions',
             'execute',
-            'executeAsync',
             'switchToWindow',
             'closeWindow',
             'getWindowHandle',
             'getWindowHandles',
-            'switchToFrame',
+            'switchFrame',
             'switchToParentFrame',
             'createWindow',
             'switchWindow',
@@ -126,10 +125,9 @@ describe('stubBrowser', () => {
             'mockRestoreAll',
             'debug',
             'getPageSource',
-            'throttle',
+            'throttleNetwork',
             'setGeoLocation',
             'getPuppeteer',
-            'uploadFile',
         ]
 
         it.each(browserMethods)('browser.%s() should throw helpful error', async (method) => {

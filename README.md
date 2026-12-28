@@ -8,8 +8,8 @@
 
 [![npm version](https://img.shields.io/npm/v/wdio-api-runner.svg)](https://www.npmjs.com/package/wdio-api-runner)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![WebdriverIO](https://img.shields.io/badge/WebdriverIO-v9-EA5906.svg)](https://webdriver.io)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)](https://nodejs.org)
+[![WebdriverIO](https://img.shields.io/badge/WebdriverIO-v10-EA5906.svg)](https://webdriver.io)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22.23.4-339933.svg)](https://nodejs.org)
 
 [Documentation](https://jemishgopani.github.io/wdio-api-runner/) · [Report Bug](https://github.com/jemishgopani/wdio-api-runner/issues) · [Request Feature](https://github.com/jemishgopani/wdio-api-runner/issues)
 

@@ -43,14 +43,13 @@ const BROWSER_METHODS = [
     'actions',
     // Execute
     'execute',
-    'executeAsync',
     'call',
     // Windows/Frames
     'switchToWindow',
     'closeWindow',
     'getWindowHandle',
     'getWindowHandles',
-    'switchToFrame',
+    'switchFrame',
     'switchToParentFrame',
     'createWindow',
     'switchWindow',
@@ -84,10 +83,9 @@ const BROWSER_METHODS = [
     'mockRestoreAll',
     'debug',
     'getPageSource',
-    'throttle',
+    'throttleNetwork',
     'setGeoLocation',
     'getPuppeteer',
-    'uploadFile',
 ] as const
 
 /**
