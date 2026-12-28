@@ -22,7 +22,7 @@ interface ReporterPayload {
     error?: Error | { message: string; stack?: string }
     sessionId?: string
     config?: unknown
-    isMultiremote?: boolean
+    isMultiRemote?: boolean
     capabilities?: unknown
     retry?: number
     failures?: number

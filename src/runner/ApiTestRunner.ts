@@ -144,10 +144,10 @@ export default class ApiTestRunner extends EventEmitter {
                 name: 'sessionStarted',
                 content: {
                     sessionId,
-                    isW3C: false,
                     isApi: true,
                     capabilities: this._caps,
                 },
+                specFileRetries: (config.specFileRetries || 0) - (retries || 0),
             })
         }
 
@@ -156,7 +156,7 @@ export default class ApiTestRunner extends EventEmitter {
             cid,
             specs,
             config,
-            isMultiremote: false,
+            isMultiRemote: false,
             instanceOptions: {},
             capabilities: this._caps,
             sessionId,

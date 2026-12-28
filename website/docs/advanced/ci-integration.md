@@ -309,7 +309,7 @@ export const config = {
 
     // Retry failed specs
     specFileRetries: process.env.CI ? 2 : 0,
-    specFileRetriesDelay: 1000,
+    specFileRetriesDelay: 1, // seconds
 
     // Retry failed tests
     mochaOpts: {

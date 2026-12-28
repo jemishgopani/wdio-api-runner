@@ -1,5 +1,6 @@
 import { fork, type ChildProcess } from 'node:child_process'
 import { EventEmitter } from 'node:events'
+import { constants } from 'node:os'
 import path from 'node:path'
 import url from 'node:url'
 
@@ -19,6 +20,18 @@ const stdOutStream = new RunnerStream()
 const stdErrStream = new RunnerStream()
 stdOutStream.pipe(process.stdout)
 stdErrStream.pipe(process.stderr)
+
+// Signals that end a worker on purpose, for example Ctrl+C
+const GRACEFUL_SHUTDOWN_SIGNALS: NodeJS.Signals[] = ['SIGTERM', 'SIGINT']
+
+// A process that a signal ended has no exit code. Use the shell convention (128 + signal number),
+// as @wdio/local-runner does, so that its specs never count as passed
+function getExitCodeForSignal(signal: NodeJS.Signals | null): number {
+    const signalNumber = signal ? constants.signals[signal] : undefined
+    return signalNumber ? 128 + signalNumber : 1
+}
+
+const UNKNOWN_RETRIES = -1
 
 export default class ApiWorkerInstance extends EventEmitter implements Workers.Worker {
     cid: string
@@ -168,6 +181,11 @@ export default class ApiWorkerInstance extends EventEmitter implements Workers.W
             if (content && typeof content === 'object' && 'sessionId' in content) {
                 this.sessionId = (content as { sessionId: string }).sessionId
             }
+            // WebdriverIO starts every spec file with -1 retries. The number to use comes from the
+            // worker process, which has read the config file
+            if (this.retries === UNKNOWN_RETRIES && payload.specFileRetries) {
+                this.retries = payload.specFileRetries - 1
+            }
         }
 
         this.emit('message', { ...payload, cid: this.cid })
@@ -183,9 +201,18 @@ export default class ApiWorkerInstance extends EventEmitter implements Workers.W
         })
     }
 
-    private _handleExit(exitCode: number | null): void {
-        const code = exitCode ?? 0
-        log.debug(`API Worker ${this.cid} exited with code ${code}`)
+    private _handleExit(exitCode: number | null, signal: NodeJS.Signals | null = null): void {
+        const code = exitCode ?? getExitCodeForSignal(signal)
+        const crashed = signal !== null && !this.isKilled && !GRACEFUL_SHUTDOWN_SIGNALS.includes(signal)
+
+        if (crashed) {
+            log.error(
+                `API Worker ${this.cid} was terminated by ${signal}. The spec file(s) ${this.specs.join(', ')} ` +
+                    `are reported as failed with exit code ${code}. This usually means that the process ran out of memory.`
+            )
+        } else {
+            log.debug(`API Worker ${this.cid} exited with code ${code}`)
+        }
 
         delete this.childProcess
         this.isBusy = false
@@ -196,6 +223,7 @@ export default class ApiWorkerInstance extends EventEmitter implements Workers.W
             exitCode: code,
             specs: this.specs,
             retries: this.retries,
+            signal,
         })
     }
 
@@ -218,7 +246,7 @@ export default class ApiWorkerInstance extends EventEmitter implements Workers.W
         this.isKilled = true
     }
 
-    async postMessage(command: string, args: Workers.WorkerMessageArgs): Promise<void> {
+    async postMessage(command: string, args: Parameters<Workers.Worker['postMessage']>[1]): Promise<void> {
         const { cid, configFile, capabilities, specs, retries, isBusy } = this
 
         // Only block for run commands, allow endSession and workerRequest through
@@ -236,7 +264,7 @@ export default class ApiWorkerInstance extends EventEmitter implements Workers.W
             cid,
             command,
             configFile,
-            args,
+            args: args as Workers.WorkerMessageArgs,
             caps: capabilities,
             specs,
             retries,
